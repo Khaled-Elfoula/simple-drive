@@ -10,7 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_135945) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_140619) do
+  create_table "blob_contents", force: :cascade do |t|
+    t.string "storage_key", null: false
+    t.binary "data", null: false
+    t.datetime "created_at", null: false
+    t.index ["storage_key"], name: "index_blob_contents_on_storage_key", unique: true
+  end
+
   create_table "blobs", force: :cascade do |t|
     t.string "blob_id", null: false
     t.string "storage_key", null: false

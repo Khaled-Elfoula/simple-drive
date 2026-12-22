@@ -7,6 +7,8 @@ module Storage
       case name.to_s
       when "local"
         LocalAdapter.new
+      when "database"
+        DatabaseAdapter.new
       else
         raise Storage::Error, "unknown storage backend: #{name}"
       end
