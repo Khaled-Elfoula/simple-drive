@@ -9,6 +9,8 @@ module Storage
         LocalAdapter.new
       when "database"
         DatabaseAdapter.new
+      when "s3"
+        S3Adapter.new
       else
         raise Storage::Error, "unknown storage backend: #{name}"
       end
