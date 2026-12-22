@@ -2,6 +2,7 @@ require "test_helper"
 require "erb"
 require "tmpdir"
 require "base64"
+require "securerandom"
 
 class BlobsTest < ActionDispatch::IntegrationTest
   TOKEN = "integration-test-token"
@@ -313,6 +314,35 @@ class BlobsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal Base64.strict_encode64("hello"), json["data"]
+  end
+
+  test "download returns 502 JSON when the blob's local backend is no longer configured" do
+    upload("local.txt", Base64.strict_encode64("hello"))
+
+    with_env("STORAGE_BACKEND" => "database", "LOCAL_STORAGE_PATH" => nil) { download("local.txt") }
+
+    assert_response :bad_gateway
+    assert_equal({ "error" => "storage backend failed" }, json)
+  end
+
+  test "download returns 502 JSON when an S3 setting is missing for an old s3 blob" do
+    Blob.create!(blob_id: "s3.txt", storage_key: SecureRandom.uuid, backend: "s3", size: 5)
+
+    with_env("S3_ENDPOINT" => "http://localhost:8333", "S3_BUCKET" => "b", "S3_REGION" => "us-east-1",
+             "S3_ACCESS_KEY_ID" => "a", "S3_SECRET_ACCESS_KEY" => nil) { download("s3.txt") }
+
+    assert_response :bad_gateway
+    assert_equal({ "error" => "storage backend failed" }, json)
+  end
+
+  test "download returns 502 JSON when the S3 endpoint is invalid for an old s3 blob" do
+    Blob.create!(blob_id: "s3.txt", storage_key: SecureRandom.uuid, backend: "s3", size: 5)
+
+    with_env("S3_ENDPOINT" => "not a url", "S3_BUCKET" => "b", "S3_REGION" => "us-east-1",
+             "S3_ACCESS_KEY_ID" => "a", "S3_SECRET_ACCESS_KEY" => "s") { download("s3.txt") }
+
+    assert_response :bad_gateway
+    assert_equal({ "error" => "storage backend failed" }, json)
   end
 
   # --- routing --------------------------------------------------------------

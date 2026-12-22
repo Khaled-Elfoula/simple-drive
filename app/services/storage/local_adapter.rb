@@ -4,7 +4,7 @@ module Storage
   class LocalAdapter
     UUID_PATTERN = /\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/
 
-    def initialize(root = ENV.fetch("LOCAL_STORAGE_PATH"))
+    def initialize(root = Config.fetch("LOCAL_STORAGE_PATH"))
       @root = File.expand_path(root, Rails.root)
     end
 

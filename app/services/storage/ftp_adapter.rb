@@ -10,13 +10,13 @@ module Storage
     BLOCKSIZE = 16 * 1024
 
     def initialize(
-      host: ENV.fetch("FTP_HOST"),
-      port: ENV.fetch("FTP_PORT"),
-      user: ENV.fetch("FTP_USER"),
-      password: ENV.fetch("FTP_PASSWORD")
+      host: Config.fetch("FTP_HOST"),
+      port: Config.fetch("FTP_PORT"),
+      user: Config.fetch("FTP_USER"),
+      password: Config.fetch("FTP_PASSWORD")
     )
       @host = host
-      @port = Integer(port)
+      @port = Config.integer("FTP_PORT", port)
       @user = user
       @password = password
     end

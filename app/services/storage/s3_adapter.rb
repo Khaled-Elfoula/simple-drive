@@ -10,11 +10,11 @@ module Storage
     WRITE_TIMEOUT = 30
 
     def initialize(
-      endpoint: ENV.fetch("S3_ENDPOINT"),
-      bucket: ENV.fetch("S3_BUCKET"),
-      region: ENV.fetch("S3_REGION"),
-      access_key: ENV.fetch("S3_ACCESS_KEY_ID"),
-      secret_key: ENV.fetch("S3_SECRET_ACCESS_KEY")
+      endpoint: Config.fetch("S3_ENDPOINT"),
+      bucket: Config.fetch("S3_BUCKET"),
+      region: Config.fetch("S3_REGION"),
+      access_key: Config.fetch("S3_ACCESS_KEY_ID"),
+      secret_key: Config.fetch("S3_SECRET_ACCESS_KEY")
     )
       @endpoint = parse_endpoint(endpoint)
       @bucket = bucket
@@ -37,11 +37,11 @@ module Storage
 
     def parse_endpoint(endpoint)
       uri = URI.parse(endpoint.to_s)
-      raise Storage::Error, "S3_ENDPOINT must be an http(s) URL" unless uri.is_a?(URI::HTTP) && uri.host
+      Config.fail!("S3_ENDPOINT must be an http(s) URL") unless uri.is_a?(URI::HTTP) && uri.host
 
       uri
     rescue URI::InvalidURIError
-      raise Storage::Error, "S3_ENDPOINT is not a valid URL"
+      Config.fail!("S3_ENDPOINT is not a valid URL")
     end
 
     def object_path(key)
