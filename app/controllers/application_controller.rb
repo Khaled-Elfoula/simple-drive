@@ -1,7 +1,21 @@
 class ApplicationController < ActionController::API
   before_action :authenticate!
 
+  # Catch-all for unknown /v1 paths and wrong methods: always JSON, never HTML.
+  def not_found
+    render json: { error: "not found" }, status: :not_found
+  end
+
   private
+
+  # Rails parses the request body as parameters (to log them) before the action
+  # runs. A body with invalid bytes raises ActionController::BadRequest there,
+  # outside the reach of rescue_from, so it is handled here.
+  def process_action(*args)
+    super
+  rescue ActionController::BadRequest
+    render json: { error: "invalid request body" }, status: :bad_request
+  end
 
   def authenticate!
     return if valid_token?(bearer_token)
