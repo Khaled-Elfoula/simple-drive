@@ -4,12 +4,14 @@ A Rails API (API mode, SQLite) that stores and retrieves blobs through one stora
 
 ## Requirements
 
-- Ruby 3.3.14 (see `.ruby-version`) and Bundler
+- Ruby 3.3.14 (see `.ruby-version`) and Bundler, with `ruby` and `bundle` on your `PATH`
 - Rails 8.1.4.1, SQLite (via the `sqlite3` gem)
 - Optional, for the S3 backend: SeaweedFS (the `weed` binary from its GitHub releases)
 - Optional, for the FTP backend: Python with `pyftpdlib` (`pip install pyftpdlib`)
 
 ## Setup
+
+The `sh` blocks in this README assume a POSIX shell (macOS/Linux, Git Bash or WSL) with Ruby and Bundler on `PATH`.
 
 ```sh
 bundle install
@@ -18,7 +20,16 @@ bin/rails db:prepare        # creates storage/development.sqlite3 from db/schema
 bin/rails server            # http://localhost:3000
 ```
 
-`bin/setup` does the same (bundle install, `db:prepare`) and then starts the server.
+On Windows PowerShell, use `Copy-Item` and `ruby bin/rails`:
+
+```powershell
+bundle install
+Copy-Item .env.example .env   # then edit .env and set API_TOKEN (and any backend settings)
+ruby bin/rails db:prepare
+ruby bin/rails server
+```
+
+`bin/setup` runs `bundle install` and `db:prepare` and then starts the server, but it does not create `.env`; copy `.env.example` to `.env` first. On Windows it fails with `Exec format error` when it calls `bin/rails`, so use the explicit commands above.
 
 The app refuses to start when:
 
@@ -133,7 +144,7 @@ Uploads go to the backend named in `STORAGE_BACKEND`; downloads use the `backend
 Every request needs `Authorization: Bearer <API_TOKEN>`. Missing or wrong token: `401 {"error":"Unauthorized"}`.
 
 ```sh
-TOKEN=change-me-to-a-secret-token
+TOKEN=change-me-to-a-secret-token   # must match API_TOKEN in .env
 BASE=http://localhost:3000
 ```
 
