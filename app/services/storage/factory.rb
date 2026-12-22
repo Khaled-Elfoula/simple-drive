@@ -11,6 +11,8 @@ module Storage
         DatabaseAdapter.new
       when "s3"
         S3Adapter.new
+      when "ftp"
+        FtpAdapter.new
       else
         raise Storage::Error, "unknown storage backend: #{name}"
       end

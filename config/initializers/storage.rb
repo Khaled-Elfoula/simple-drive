@@ -11,3 +11,9 @@ if backend == "s3"
             .select { |name| ENV[name].to_s.strip.empty? }
   raise "#{missing.join(', ')} not set. Required when STORAGE_BACKEND is s3." if missing.any?
 end
+
+if backend == "ftp"
+  missing = %w[FTP_HOST FTP_PORT FTP_USER FTP_PASSWORD]
+            .select { |name| ENV[name].to_s.strip.empty? }
+  raise "#{missing.join(', ')} not set. Required when STORAGE_BACKEND is ftp." if missing.any?
+end

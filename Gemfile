@@ -6,6 +6,9 @@ gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 gem "sqlite3", ">= 2.1"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
+# Ruby 3.1+ ships net/ftp as a bundled gem, so Bundler needs it declared
+# explicitly for the FTP storage adapter.
+gem "net-ftp"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
